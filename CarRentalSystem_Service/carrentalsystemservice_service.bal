@@ -23,7 +23,6 @@ function calculateRentalPrice(string plate, string startDate, string endDate) re
             return 0.0;
         }
         RentalCar targetCar = carDatabase.get(plate);
-        // Simplified: assume 5 days for demo
         return targetCar.dailyPrice * 5.0;
     }
 }
@@ -32,13 +31,13 @@ listener grpc:Listener ep = new (9090);
 
 @grpc:Descriptor {value: CARRENTALSYSTEM_DESC}
 service "CarRentalSystemService" on ep {
-// Add a new car (Admin operation)
+//Add a new car
     remote function AddCar(AddCarRequest request) returns AddCarResponse {
         log:printInfo("AddCar request for plate: " + request.car.plate);
         
         RentalCar newCar = request.car;
         
-        // Check if car already exists
+        //Check if car already exists
         lock {
             if carDatabase.hasKey(newCar.plate) {
                 return {
@@ -49,7 +48,7 @@ service "CarRentalSystemService" on ep {
             }
         }
         
-        // Basic validation
+        //Basic validation
         if newCar.make.trim() == "" || newCar.model.trim() == "" {
             return {
                 plate: newCar.plate,
@@ -74,7 +73,7 @@ service "CarRentalSystemService" on ep {
             };
         }
         
-        // Add the car
+        //Add the car
         lock {
             carDatabase[newCar.plate] = newCar;
         }
@@ -88,7 +87,7 @@ service "CarRentalSystemService" on ep {
         };
     }
 
-    // Create multiple users (Admin operation)
+    //Create multiple users (Admin operation)
     remote function CreateUsers(CreateUsersRequest request) returns CreateUsersResponse {
         log:printInfo("CreateUsers request for " + request.users.length().toString() + " users");
         
@@ -115,7 +114,7 @@ service "CarRentalSystemService" on ep {
                 continue;
             }
             
-            // Check for duplicates
+            //Check for duplicates
             lock {
                 if userDatabase.hasKey(newUser.userID) {
                     errorCount += 1;
